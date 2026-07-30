@@ -78,13 +78,13 @@ GPU contract surface (`nixllm.serving.gpu.*`):
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `priorityClassName` | str | `"gpu-interactive"` | PriorityClass for the broker pod (matches nixgpu's priority-ladder interactive rung by default). |
-| `nodeSelector` | attrsOf str | `{ gpu = "amd"; }` | Restricts the broker to GPU-bearing node(s). |
+| `nodeSelector` | attrsOf str | **required** | Restricts the broker to GPU-bearing node(s). No default — a node-label convention is a fact about your cluster, not about GPUs. |
 | `deviceResourceName` | str | `"devic.es/rocm-compute"` | Extended-resource requested; matches nixgpu's device-tokens default compute lane. |
 | `deviceResourceCount` | int | `1` | Device-resource slots requested. |
 | `managedLabelKey` | str | `"nixgpu.corbet.ch/managed"` | Pod label key marking this pod as nixgpu-managed. |
 | `engineLabelKey` | str | `"nixgpu.corbet.ch/engine"` | Pod label key naming which GPU engine this pod uses. |
 | `engineLabelValue` | str | `"compute"` | Value for `engineLabelKey` — the compute engine, not the (separate-silicon) media engine. |
-| `hsaOverrideGfxVersion` | str | `"10.3.0"` | `HSA_OVERRIDE_GFX_VERSION` for ROCm. `"10.3.0"` is an RDNA2 **example** — look up your own card's correct value; empty string omits the env var entirely. |
+| `hsaOverrideGfxVersion` | str | **required** | `HSA_OVERRIDE_GFX_VERSION` for ROCm. No default — a wrong value doesn't fail loudly (ROCm refuses the device, or miscompiles kernels for the wrong architecture); look up your own card's correct value, or set `""` to omit the env var on a card ROCm already supports natively. |
 
 Images (`nixllm.serving.images.*`), all pinned, source-observed defaults:
 
@@ -114,6 +114,7 @@ environment-variable inputs:
 | `pollIntervalSeconds` | int | `60` | How often the refresh sidecar re-scans the store. |
 | `outputConfigPath` | str | `"/config.d/config.yaml"` | In-pod path the generated config is written to. |
 | `sysMountPath` | str | `"/host/sys"` | In-pod mount path for `sysHostPath` (the generator's `SYS`). |
+| `vramTotalAttr` | str | `"mem_info_vram_total"` | sysfs attribute (under `class/drm/card*/device/`) read for total VRAM. amdgpu-specific, not a DRM standard — the same fact the sibling nixgpu project owns as `nixgpu.sysfs.vramTotalAttr`. When nixgpu's modules are imported into the same nixidy environment as this one, this module **mirrors nixgpu's value automatically**; this option is only nixllm's own fallback for running standalone (no hard dependency on nixgpu). See the option's own description for what silently breaks if it's wrong. |
 | `reserveBytes` | int | `2147483648` | VRAM headroom reserved for KV cache + runtime overhead. |
 | `ttlSeconds` | int | `300` | llama-swap idle TTL before an unused model unloads (B6). |
 | `healthCheckTimeoutSeconds` | int | `900` | llama-swap's `healthCheckTimeout` — size for your slowest cold-load, not the average one. |
