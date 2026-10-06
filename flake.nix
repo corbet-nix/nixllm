@@ -14,9 +14,17 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixidy }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      nixidy,
+    }:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems f;
     in
     {
@@ -44,13 +52,13 @@
       # Renders the module against the real module system it targets, from the
       # placeholder values in `examples/all`. Proves it evaluates and renders —
       # not that it serves a model correctly, which needs a card and weights.
-      checks = forAllSystems (system:
+      checks = forAllSystems (
+        system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           env = nixidy.lib.mkEnv {
             inherit pkgs;
-            modules = nixpkgs.lib.attrValues self.nixidyModules
-              ++ [ ./examples/all/values.nix ];
+            modules = nixpkgs.lib.attrValues self.nixidyModules ++ [ ./examples/all/values.nix ];
           };
 
           # Proves the nixgpu.sysfs.vramTotalAttr mirror (modules/serving/default.nix) in all three
@@ -78,8 +86,9 @@
           sysfs-attr-mirror-warning-present = sysfsMirror.warning-present;
           sysfs-attr-mirror-warning-renamed = sysfsMirror.warning-renamed;
           tool-catalogue = toolCatalogue;
-        });
+        }
+      );
 
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixpkgs-fmt);
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);
     };
 }

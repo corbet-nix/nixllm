@@ -5,15 +5,29 @@
 { ... }:
 {
   tools = {
-    anythingllm-cli = { arch = "anythingllm-cli-bin"; aur = true; };
-    intel-llm = { arch = "intel-llm"; aur = true; };
-    intel-llm-convert = { arch = "intel-llm-convert"; aur = true; };
-    litert-lm = { arch = "litert-lm"; aur = true; };
+    anythingllm-cli = {
+      arch = "anythingllm-cli-bin";
+      aur = true;
+    };
+    intel-llm = {
+      arch = "intel-llm";
+      aur = true;
+    };
+    intel-llm-convert = {
+      arch = "intel-llm-convert";
+      aur = true;
+    };
+    litert-lm = {
+      arch = "litert-lm";
+      aur = true;
+    };
     # Retired 2026-09-13: `llama.cpp-sycl-bin` was deleted from the AUR (PRQ#86548).
     # `extra` ships the SYCL backend natively: `llama-cpp` (engine) + `ggml-sycl`
     # (backend, arrives as an intel-llm dependency). Declare the official engine;
     # the backend stays via that dependency (reconciler installs, never removes).
-    llama-cpp-sycl = { arch = "llama-cpp"; };
+    llama-cpp-sycl = {
+      arch = "llama-cpp";
+    };
 
     # LM Studio: a desktop app for downloading and running local GGUF models, with
     # its own chat UI and an OpenAI-compatible local server. The one GUI entry in
@@ -30,18 +44,32 @@
     # matching every other AUR entry here — AI tools come from the AUR, never
     # nixpkgs, because they self-update in place and a nixpkgs derivation breaks
     # that update path.
-    lmstudio = { arch = "lmstudio-bin"; aur = true; };
+    lmstudio = {
+      arch = "lmstudio-bin";
+      aur = true;
+    };
 
-    openvino-genai = { arch = "openvino-genai-bin"; aur = true; };
-    python-openai = { arch = "python-openai"; };
-    python-openai-whisper = { arch = "python-openai-whisper"; };
-    python-transformers = { arch = "python-transformers"; };
+    openvino-genai = {
+      arch = "openvino-genai-bin";
+      aur = true;
+    };
+    python-openai = {
+      arch = "python-openai";
+    };
+    python-openai-whisper = {
+      arch = "python-openai-whisper";
+    };
+    python-transformers = {
+      arch = "python-transformers";
+    };
 
     # The C/C++ port of the Python entry above: faster and lighter, wanted for transcript-driven
     # editing — transcribe a recording, edit the text, and the cut follows the words. It is the
     # one AI-assisted editing workflow that genuinely works today. Arch package name is
     # "whisper-cpp", not "whisper.cpp" (that is the upstream project name the description points
     # at); official repo (cachyos-extra-v3/extra), confirmed with `pacman -Si whisper-cpp`.
-    whisper-cpp = { arch = "whisper-cpp"; };
+    whisper-cpp = {
+      arch = "whisper-cpp";
+    };
   };
 }

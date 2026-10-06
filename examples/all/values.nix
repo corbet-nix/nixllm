@@ -37,7 +37,9 @@
       # Also required, also no default: a node selector is a fact about THIS
       # example's node labels, not about GPUs. Any real caller states their own
       # cluster's convention here instead.
-      nodeSelector = { gpu = "amd"; };
+      nodeSelector = {
+        gpu = "amd";
+      };
 
       # Also required: the example card is an RDNA2 part, which needs this
       # override. A real caller looks up their own card's value from ROCm's

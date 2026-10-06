@@ -29,7 +29,11 @@ in
   };
 
   config = {
-    nixllm.archPackages = lib.unique (map (tool: tool.arch) (lib.filter (tool: !(tool.aur or false)) selected));
-    nixllm.aurPackages = lib.unique (map (tool: tool.arch) (lib.filter (tool: tool.aur or false) selected));
+    nixllm.archPackages = lib.unique (
+      map (tool: tool.arch) (lib.filter (tool: !(tool.aur or false)) selected)
+    );
+    nixllm.aurPackages = lib.unique (
+      map (tool: tool.arch) (lib.filter (tool: tool.aur or false) selected)
+    );
   };
 }

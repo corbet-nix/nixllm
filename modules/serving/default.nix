@@ -57,38 +57,91 @@ let
   # WARNING, not an assertion: this module must still render (the fallback is a real, if possibly
   # stale, sysfs attribute name), it must just never do so silently once nixgpu is known to be present.
   nixgpuPresent = config ? nixgpu;
-  vramAttempt = builtins.tryEval
-    (config.nixgpu.sysfs.vramTotalAttr or (throw "nixgpu.sysfs.vramTotalAttr not present"));
+  vramAttempt = builtins.tryEval (
+    config.nixgpu.sysfs.vramTotalAttr or (throw "nixgpu.sysfs.vramTotalAttr not present")
+  );
   vramTotalAttr = if vramAttempt.success then vramAttempt.value else cfg.generator.vramTotalAttr;
   vramMirrorDrifted = nixgpuPresent && !vramAttempt.success;
 
   # ALIASES is fed to the generator as a TAB-separated "name<TAB>relative/path.gguf" block, one alias per
   # line — see generator.aliases below and the script's own header comment for the convention.
-  aliasesEnv = lib.concatStringsSep "\n"
-    (lib.mapAttrsToList (name: path: "${name}\t${path}") cfg.generator.aliases);
+  aliasesEnv = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (name: path: "${name}\t${path}") cfg.generator.aliases
+  );
 
   # Space-padded so the script's `case "$SKIP_DIRS" in *" $dir "*)` substring match works for every entry,
   # including when the list is empty (just a single space => nothing ever matches).
   skipDirsEnv = " " + lib.concatStringsSep " " cfg.generator.skipDirs + " ";
 
   genEnv = [
-    { name = "STORE"; value = cfg.storeMountPath; }
-    { name = "OUT"; value = cfg.generator.outputConfigPath; }
-    { name = "SYS"; value = cfg.generator.sysMountPath; }
-    { name = "VRAM_TOTAL_ATTR"; value = vramTotalAttr; }
-    { name = "RESERVE_BYTES"; value = toString cfg.generator.reserveBytes; }
-    { name = "TTL"; value = toString cfg.generator.ttlSeconds; }
-    { name = "HEALTH_CHECK_TIMEOUT"; value = toString cfg.generator.healthCheckTimeoutSeconds; }
-    { name = "SKIP_DIRS"; value = skipDirsEnv; }
-    { name = "ALIASES"; value = aliasesEnv; }
-    { name = "VRAM_FALLBACK_BYTES"; value = toString cfg.generator.vramFallbackBytes; }
-    { name = "RAM_FALLBACK_KB"; value = toString cfg.generator.ramFallbackKb; }
-    { name = "RAM_CEILING_PERCENT"; value = toString cfg.generator.ramCeilingPercent; }
-    { name = "SMALL_MODEL_BYTES"; value = toString cfg.generator.smallModelBytes; }
-    { name = "NP_SMALL"; value = toString cfg.generator.npSmall; }
-    { name = "CONTEXT_CHAT"; value = toString cfg.generator.contextSizeChat; }
-    { name = "CONTEXT_EMBED_RERANK"; value = toString cfg.generator.contextSizeEmbedRerank; }
-    { name = "BATCH_EMBED_RERANK"; value = toString cfg.generator.batchSizeEmbedRerank; }
+    {
+      name = "STORE";
+      value = cfg.storeMountPath;
+    }
+    {
+      name = "OUT";
+      value = cfg.generator.outputConfigPath;
+    }
+    {
+      name = "SYS";
+      value = cfg.generator.sysMountPath;
+    }
+    {
+      name = "VRAM_TOTAL_ATTR";
+      value = vramTotalAttr;
+    }
+    {
+      name = "RESERVE_BYTES";
+      value = toString cfg.generator.reserveBytes;
+    }
+    {
+      name = "TTL";
+      value = toString cfg.generator.ttlSeconds;
+    }
+    {
+      name = "HEALTH_CHECK_TIMEOUT";
+      value = toString cfg.generator.healthCheckTimeoutSeconds;
+    }
+    {
+      name = "SKIP_DIRS";
+      value = skipDirsEnv;
+    }
+    {
+      name = "ALIASES";
+      value = aliasesEnv;
+    }
+    {
+      name = "VRAM_FALLBACK_BYTES";
+      value = toString cfg.generator.vramFallbackBytes;
+    }
+    {
+      name = "RAM_FALLBACK_KB";
+      value = toString cfg.generator.ramFallbackKb;
+    }
+    {
+      name = "RAM_CEILING_PERCENT";
+      value = toString cfg.generator.ramCeilingPercent;
+    }
+    {
+      name = "SMALL_MODEL_BYTES";
+      value = toString cfg.generator.smallModelBytes;
+    }
+    {
+      name = "NP_SMALL";
+      value = toString cfg.generator.npSmall;
+    }
+    {
+      name = "CONTEXT_CHAT";
+      value = toString cfg.generator.contextSizeChat;
+    }
+    {
+      name = "CONTEXT_EMBED_RERANK";
+      value = toString cfg.generator.contextSizeEmbedRerank;
+    }
+    {
+      name = "BATCH_EMBED_RERANK";
+      value = toString cfg.generator.batchSizeEmbedRerank;
+    }
   ];
 
   # One hostPath volume + mount PER model-owning subdirectory (see modelMounts doc below for the why),
@@ -105,16 +158,19 @@ let
   # (whatever DNS-1123 doesn't fix, the filesystem still has to accept as-is).
   sanitizeVolumeName = d: lib.toLower (lib.replaceStrings [ "." "_" ] [ "-" "-" ] d);
 
-  modelVolumes = map
-    (d: {
-      name = "models-${sanitizeVolumeName d}";
-      hostPath = { path = "${cfg.modelStoreHostPath}/${d}"; type = "Directory"; };
-    })
-    cfg.modelMounts;
+  modelVolumes = map (d: {
+    name = "models-${sanitizeVolumeName d}";
+    hostPath = {
+      path = "${cfg.modelStoreHostPath}/${d}";
+      type = "Directory";
+    };
+  }) cfg.modelMounts;
 
-  modelVolumeMounts = map
-    (d: { name = "models-${sanitizeVolumeName d}"; mountPath = "${cfg.storeMountPath}/${d}"; readOnly = true; })
-    cfg.modelMounts;
+  modelVolumeMounts = map (d: {
+    name = "models-${sanitizeVolumeName d}";
+    mountPath = "${cfg.storeMountPath}/${d}";
+    readOnly = true;
+  }) cfg.modelMounts;
 
   # Directory the generated config lives in, in-pod — derived from generator.outputConfigPath so the
   # config-d volume mount and the broker's --config flag can never drift out of sync with the option.
@@ -189,7 +245,10 @@ in
 
     modelMounts = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "embeddings" "rerankers" ];
+      default = [
+        "embeddings"
+        "rerankers"
+      ];
       description = ''
         Model-store subdirectories to mount into the broker, ONE explicit hostPath bind per entry — never
         the whole store as one big mount. This is deliberate: the pod only ever sees the subdirectories it
@@ -247,7 +306,9 @@ in
         # does not fail loudly: the broker Deployment either schedules nowhere (Pending
         # forever) or lands on a node with no card, so a default here would silently ship
         # someone else's cluster topology as if it were universal.
-        example = { gpu = "amd"; };
+        example = {
+          gpu = "amd";
+        };
         description = ''
           Node selector restricting the broker to the node(s) that carry the shared GPU.
           REQUIRED, no default: state whatever label/value convention your own cluster uses
@@ -621,7 +682,12 @@ in
                     "-c"
                     ''f=$(command -v llama-swap || find / -type f -name llama-swap 2>/dev/null | head -1); cp "$f" /shared/llama-swap && chmod +x /shared/llama-swap''
                   ];
-                  volumeMounts = [{ name = "shared"; mountPath = "/shared"; }];
+                  volumeMounts = [
+                    {
+                      name = "shared";
+                      mountPath = "/shared";
+                    }
+                  ];
                 }
                 # Generate the config from the store once, before the broker starts, so it comes up with a
                 # valid model set (nixgpu CONTRACT.md B10). The refresh sidecar (below) keeps it fresh
@@ -629,13 +695,28 @@ in
                 {
                   name = "gen-init";
                   image = cfg.images.gen;
-                  command = [ "sh" "/gen/gen-llama-swap.sh" ];
+                  command = [
+                    "sh"
+                    "/gen/gen-llama-swap.sh"
+                  ];
                   env = genEnv;
                   volumeMounts = [
-                    { name = "config-d"; mountPath = generatedConfigDir; }
-                  ] ++ modelVolumeMounts ++ [
-                    { name = "sys"; mountPath = cfg.generator.sysMountPath; readOnly = true; }
-                    { name = "gen-script"; mountPath = "/gen"; }
+                    {
+                      name = "config-d";
+                      mountPath = generatedConfigDir;
+                    }
+                  ]
+                  ++ modelVolumeMounts
+                  ++ [
+                    {
+                      name = "sys";
+                      mountPath = cfg.generator.sysMountPath;
+                      readOnly = true;
+                    }
+                    {
+                      name = "gen-script";
+                      mountPath = "/gen";
+                    }
                   ];
                 }
               ];
@@ -647,11 +728,13 @@ in
                   command = [
                     "sh"
                     "-c"
-                    ''D=$(dirname $(find / -name llama-server -type f 2>/dev/null | head -1)); export PATH=$D:$PATH; exec /shared/llama-swap --config ${cfg.generator.outputConfigPath} --watch-config --listen 0.0.0.0:${toString cfg.brokerPort}''
+                    "D=$(dirname $(find / -name llama-server -type f 2>/dev/null | head -1)); export PATH=$D:$PATH; exec /shared/llama-swap --config ${cfg.generator.outputConfigPath} --watch-config --listen 0.0.0.0:${toString cfg.brokerPort}"
                   ];
-                  env = lib.optional (cfg.gpu.hsaOverrideGfxVersion != "")
-                    { name = "HSA_OVERRIDE_GFX_VERSION"; value = cfg.gpu.hsaOverrideGfxVersion; };
-                  ports = [{ containerPort = cfg.brokerPort; }];
+                  env = lib.optional (cfg.gpu.hsaOverrideGfxVersion != "") {
+                    name = "HSA_OVERRIDE_GFX_VERSION";
+                    value = cfg.gpu.hsaOverrideGfxVersion;
+                  };
+                  ports = [ { containerPort = cfg.brokerPort; } ];
                   resources.limits."${cfg.gpu.deviceResourceName}" = cfg.gpu.deviceResourceCount;
                   # Carried as-is from the originating production deployment (undocumented there beyond
                   # "required" — this generalized module has not independently re-derived why, only
@@ -662,9 +745,16 @@ in
                     seccompProfile.type = "Unconfined";
                   };
                   volumeMounts = [
-                    { name = "shared"; mountPath = "/shared"; }
-                    { name = "config-d"; mountPath = generatedConfigDir; }
-                  ] ++ modelVolumeMounts;
+                    {
+                      name = "shared";
+                      mountPath = "/shared";
+                    }
+                    {
+                      name = "config-d";
+                      mountPath = generatedConfigDir;
+                    }
+                  ]
+                  ++ modelVolumeMounts;
                 }
                 # Refresh sidecar (B10 "drop a file = served"): re-derive the config from the store on
                 # every pollIntervalSeconds; the broker's --watch-config picks up changes in ~2s with no
@@ -678,22 +768,51 @@ in
                     "while true; do sh /gen/gen-llama-swap.sh; sleep ${toString cfg.generator.pollIntervalSeconds}; done"
                   ];
                   env = genEnv;
-                  resources.requests = { cpu = "10m"; memory = "16Mi"; };
+                  resources.requests = {
+                    cpu = "10m";
+                    memory = "16Mi";
+                  };
                   volumeMounts = [
-                    { name = "config-d"; mountPath = generatedConfigDir; }
-                  ] ++ modelVolumeMounts ++ [
-                    { name = "sys"; mountPath = cfg.generator.sysMountPath; readOnly = true; }
-                    { name = "gen-script"; mountPath = "/gen"; }
+                    {
+                      name = "config-d";
+                      mountPath = generatedConfigDir;
+                    }
+                  ]
+                  ++ modelVolumeMounts
+                  ++ [
+                    {
+                      name = "sys";
+                      mountPath = cfg.generator.sysMountPath;
+                      readOnly = true;
+                    }
+                    {
+                      name = "gen-script";
+                      mountPath = "/gen";
+                    }
                   ];
                 }
               ];
 
               volumes = [
-                { name = "shared"; emptyDir = { }; }
-                { name = "config-d"; emptyDir = { }; } # generated llama-swap config (B10, derived/throwaway)
-                { name = "gen-script"; configMap.name = "llm-serving-gen"; }
-              ] ++ modelVolumes ++ [
-                { name = "sys"; hostPath.path = cfg.sysHostPath; }
+                {
+                  name = "shared";
+                  emptyDir = { };
+                }
+                {
+                  name = "config-d";
+                  emptyDir = { };
+                } # generated llama-swap config (B10, derived/throwaway)
+                {
+                  name = "gen-script";
+                  configMap.name = "llm-serving-gen";
+                }
+              ]
+              ++ modelVolumes
+              ++ [
+                {
+                  name = "sys";
+                  hostPath.path = cfg.sysHostPath;
+                }
               ];
             };
           };
@@ -702,7 +821,12 @@ in
 
       resources.services.llama-broker.spec = {
         selector.app = "llama-broker";
-        ports = [{ port = cfg.brokerPort; targetPort = cfg.brokerPort; }];
+        ports = [
+          {
+            port = cfg.brokerPort;
+            targetPort = cfg.brokerPort;
+          }
+        ];
       };
 
       # LiteLLM — the single OpenAI-compatible door every consuming app targets. No memory limit: model
@@ -713,47 +837,84 @@ in
         selector.matchLabels.app = "litellm";
         template = {
           metadata.labels.app = "litellm";
-          spec.containers = [{
-            name = "litellm";
-            image = cfg.images.litellm;
-            args = [ "--config" "/etc/litellm/config.yaml" "--port" (toString cfg.litellm.port) "--host" "0.0.0.0" ];
-            env = [{
-              name = "LITELLM_MASTER_KEY";
-              valueFrom.secretKeyRef = {
-                name = cfg.litellm.existingSecretName;
-                key = cfg.litellm.masterKeySecretKey;
+          spec.containers = [
+            {
+              name = "litellm";
+              image = cfg.images.litellm;
+              args = [
+                "--config"
+                "/etc/litellm/config.yaml"
+                "--port"
+                (toString cfg.litellm.port)
+                "--host"
+                "0.0.0.0"
+              ];
+              env = [
+                {
+                  name = "LITELLM_MASTER_KEY";
+                  valueFrom.secretKeyRef = {
+                    name = cfg.litellm.existingSecretName;
+                    key = cfg.litellm.masterKeySecretKey;
+                  };
+                }
+              ]
+              ++ lib.optionals (cfg.litellm.databaseSecretName != null) [
+                {
+                  name = "DATABASE_URL";
+                  valueFrom.secretKeyRef = {
+                    name = cfg.litellm.databaseSecretName;
+                    key = cfg.litellm.databaseUrlSecretKey;
+                  };
+                }
+              ];
+              ports = [ { containerPort = cfg.litellm.port; } ];
+              readinessProbe = {
+                httpGet = {
+                  path = "/health/readiness";
+                  port = cfg.litellm.port;
+                };
+                initialDelaySeconds = 5;
+                periodSeconds = 10;
+                failureThreshold = 6;
               };
-            }] ++ lib.optionals (cfg.litellm.databaseSecretName != null) [{
-              name = "DATABASE_URL";
-              valueFrom.secretKeyRef = {
-                name = cfg.litellm.databaseSecretName;
-                key = cfg.litellm.databaseUrlSecretKey;
+              livenessProbe = {
+                httpGet = {
+                  path = "/health/liveliness";
+                  port = cfg.litellm.port;
+                };
+                initialDelaySeconds = 15;
+                periodSeconds = 30;
+                failureThreshold = 3;
               };
-            }];
-            ports = [{ containerPort = cfg.litellm.port; }];
-            readinessProbe = {
-              httpGet = { path = "/health/readiness"; port = cfg.litellm.port; };
-              initialDelaySeconds = 5;
-              periodSeconds = 10;
-              failureThreshold = 6;
-            };
-            livenessProbe = {
-              httpGet = { path = "/health/liveliness"; port = cfg.litellm.port; };
-              initialDelaySeconds = 15;
-              periodSeconds = 30;
-              failureThreshold = 3;
-            };
-            volumeMounts = [{ name = "cfg"; mountPath = "/etc/litellm"; }];
-          }];
-          spec.volumes = [{ name = "cfg"; configMap.name = "litellm-config"; }];
+              volumeMounts = [
+                {
+                  name = "cfg";
+                  mountPath = "/etc/litellm";
+                }
+              ];
+            }
+          ];
+          spec.volumes = [
+            {
+              name = "cfg";
+              configMap.name = "litellm-config";
+            }
+          ];
         };
       };
 
       resources.services.litellm.spec = {
         selector.app = "litellm";
         type = "ClusterIP";
-        ports = [{ name = "http"; port = cfg.litellm.port; targetPort = cfg.litellm.port; }];
-      } // lib.optionalAttrs (cfg.litellm.clusterIP != null) { clusterIP = cfg.litellm.clusterIP; };
+        ports = [
+          {
+            name = "http";
+            port = cfg.litellm.port;
+            targetPort = cfg.litellm.port;
+          }
+        ];
+      }
+      // lib.optionalAttrs (cfg.litellm.clusterIP != null) { clusterIP = cfg.litellm.clusterIP; };
     };
   };
 }

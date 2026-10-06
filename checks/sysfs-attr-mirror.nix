@@ -27,7 +27,12 @@
 # nixgpu flake here just to test that would silently reintroduce the very dependency this design
 # avoids — a check that quietly adds back what the feature exists to remove would be worse than no
 # check.
-{ pkgs, nixidy, servingModule, valuesModule }:
+{
+  pkgs,
+  nixidy,
+  servingModule,
+  valuesModule,
+}:
 let
   lib = pkgs.lib;
 
@@ -47,29 +52,35 @@ let
     };
   };
 
-  mkEnv = extraModules:
+  mkEnv =
+    extraModules:
     nixidy.lib.mkEnv {
       inherit pkgs;
-      modules = [ servingModule valuesModule ] ++ extraModules;
+      modules = [
+        servingModule
+        valuesModule
+      ]
+      ++ extraModules;
     };
 
   render = extraModules: (mkEnv extraModules).environmentPackage;
 
   # Both the gen-init initContainer and the gen refresh sidecar carry genEnv, so the expected value
   # must appear at least twice in the rendered Deployment.
-  assertRenderedAttr = drv: expected:
-    pkgs.runCommand "sysfs-attr-mirror-assert-${builtins.replaceStrings [ "/" ] [ "-" ] expected}"
-      { } ''
-      deployment="${drv}/llm-serving/Deployment-llama-broker.yaml"
-      n=$(grep -c 'value: ${expected}$' "$deployment" || true)
-      if [ "$n" -lt 2 ]; then
-        echo "expected VRAM_TOTAL_ATTR = ${expected} at least twice (gen-init + gen sidecar), found $n" >&2
-        echo "--- rendered Deployment ---" >&2
-        cat "$deployment" >&2
-        exit 1
-      fi
-      touch $out
-    '';
+  assertRenderedAttr =
+    drv: expected:
+    pkgs.runCommand "sysfs-attr-mirror-assert-${builtins.replaceStrings [ "/" ] [ "-" ] expected}" { }
+      ''
+        deployment="${drv}/llm-serving/Deployment-llama-broker.yaml"
+        n=$(grep -c 'value: ${expected}$' "$deployment" || true)
+        if [ "$n" -lt 2 ]; then
+          echo "expected VRAM_TOTAL_ATTR = ${expected} at least twice (gen-init + gen sidecar), found $n" >&2
+          echo "--- rendered Deployment ---" >&2
+          cat "$deployment" >&2
+          exit 1
+        fi
+        touch $out
+      '';
 
   # Proves the OTHER half of the fix: whether a nixidy mirror-drift warning is present on
   # `applications.llm-serving.warnings` for a given extra-modules set. Reads `.config` directly, not
@@ -77,11 +88,14 @@ let
   # only surfaces warnings as a `builtins.trace` side effect when a *build output* is forced, which a
   # Nix expression cannot assert against structurally; the (already-`apply`-normalized, so always
   # `{ when, message, context }`) option value itself is the checkable fact.
-  hasMirrorWarning = extraModules:
+  hasMirrorWarning =
+    extraModules:
     builtins.any (w: w.when) (mkEnv extraModules).config.applications.llm-serving.warnings;
 
-  assertWarningState = name: extraModules: expected:
-    let actual = hasMirrorWarning extraModules;
+  assertWarningState =
+    name: extraModules: expected:
+    let
+      actual = hasMirrorWarning extraModules;
     in
     pkgs.runCommand "sysfs-attr-mirror-warning-${name}" { } ''
       if [ "${lib.boolToString actual}" != "${lib.boolToString expected}" ]; then
