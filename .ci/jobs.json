@@ -2,18 +2,15 @@
   "schema": 1,
   "generator": "ccid render v1",
   "tool_revision": "",
-  "manifest_sha256": "6c84c254fbb8c1f9ddd6411c4045d435d7409d3f927a86925cb2e31105d44ac9",
+  "manifest_sha256": "c56e27887898eecfe01f57c4d0be4a4db0f6e31a685ad34c492685f5019f3f1f",
   "jobs": {
-    "verify": {
-      "job": "verify",
+    "heavy": {
+      "job": "heavy",
       "scheduler": "forgejo",
       "checks": [
-        "native",
-        "eval",
-        "list",
         "all-systems"
       ],
-      "workflow": "ci",
+      "workflow": "heavy",
       "command": [
         "bash",
         ".ci/run-cached.sh"
@@ -22,6 +19,22 @@
       "events": [
         "manual"
       ],
+      "archive_inputs": true
+    },
+    "verify": {
+      "job": "verify",
+      "scheduler": "forgejo",
+      "checks": [
+        "native",
+        "eval",
+        "list"
+      ],
+      "workflow": "ci",
+      "command": [
+        "bash",
+        ".ci/run-cached.sh"
+      ],
+      "runs_on": "linux",
       "archive_inputs": true
     }
   }
