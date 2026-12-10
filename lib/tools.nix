@@ -21,7 +21,7 @@
       arch = "litert-lm";
       aur = true;
     };
-    # Retired 2026-09-13: `llama.cpp-sycl-bin` was deleted from the AUR (PRQ#86548).
+    # Retired: `llama.cpp-sycl-bin` was deleted from the AUR (PRQ#86548).
     # `extra` ships the SYCL backend natively: `llama-cpp` (engine) + `ggml-sycl`
     # (backend, arrives as an intel-llm dependency). Declare the official engine;
     # the backend stays via that dependency (reconciler installs, never removes).

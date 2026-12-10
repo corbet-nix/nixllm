@@ -31,7 +31,7 @@
       # nixidy module (github:arnarg/nixidy) — imported into a nixidy env's
       # `modules` list and rendered to manifests for Argo CD. Extracted from a
       # production cluster; the generalized form is render-checked (see `checks`)
-      # AND has been running live there, adopted in-place, since 2026-07-22 — see
+      # AND has been running live there, adopted in-place — see
       # the repo README's Status section.
       #
       # This is the shared serving door. It graduated out of the sibling app

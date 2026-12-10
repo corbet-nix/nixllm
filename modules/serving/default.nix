@@ -12,7 +12,7 @@
 #
 # Status: extracted from a production system where this lane runs live, serving a RAG stack (embedder +
 # reranker + chat models) and other consuming apps on a single shared GPU. Adopted back into that cluster
-# in-place since 2026-07-22 (via `appName`, no prune/recreate); see the repo README's Status section for
+# in-place (via `appName`, no prune/recreate); see the repo README's Status section for
 # the live-verification detail (fit-aware offload proven under adversarial contention).
 { lib, config, ... }:
 let
@@ -642,7 +642,7 @@ in
       warnings = lib.optional vramMirrorDrifted ''
         nixgpu is imported into this environment, but config.nixgpu.sysfs.vramTotalAttr did not
         resolve. The sibling likely renamed or removed the option this module mirrors (it moved
-        once already, on 2026-07-30, from nixgpu.pressureWatcher.sysfs.vramTotalAttr to
+        once already, from nixgpu.pressureWatcher.sysfs.vramTotalAttr to
         nixgpu.sysfs.vramTotalAttr — see nixgpu commit 53bab80). Falling back to this module's own
         default ("${cfg.generator.vramTotalAttr}"), which may now disagree with nixgpu's real sysfs
         attribute name — update the path modules/serving/default.nix reads to match nixgpu's
