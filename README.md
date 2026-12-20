@@ -194,9 +194,9 @@ The tools module only declares package intent for a host reconciler:
 | Option | Type | Default |
 |---|---|---|
 | `nixllm.serving.images.llamaSwapExtractor` | str | `ghcr.io/mostlygeek/llama-swap:cpu` |
-| `nixllm.serving.images.llamaCpp` | str | `ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:0054a7ba8d864d5b1624c62a87f6402d6bf6eb399dfe3a3715793f2fa1ea6c3c` |
+| `nixllm.serving.images.llamaCpp` | str | `ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:c39b292d5928055fc3202ee1e8a12852e8c40a912e062d8575ae99969e1f85d6` |
 | `nixllm.serving.images.gen` | str | `busybox:stable@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662` |
-| `nixllm.serving.images.litellm` | str | `ghcr.io/berriai/litellm:main-latest@sha256:de8ec5c07c62938783b59ba4ae8b3ca144ab96afd855f5f556883920d0804449` |
+| `nixllm.serving.images.litellm` | str | `ghcr.io/berriai/litellm:main-latest@sha256:abf2a5f7d023696afeeafd623d9524225f65deb977b531da9304cd130e6958be` |
 
 ### `nixllm.serving.litellm`
 

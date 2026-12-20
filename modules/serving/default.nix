@@ -389,7 +389,7 @@ in
 
       llamaCpp = lib.mkOption {
         type = lib.types.str;
-        default = "ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:0054a7ba8d864d5b1624c62a87f6402d6bf6eb399dfe3a3715793f2fa1ea6c3c";
+        default = "ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:c39b292d5928055fc3202ee1e8a12852e8c40a912e062d8575ae99969e1f85d6";
         description = "ROCm-enabled llama.cpp server image the broker container runs llama-swap on top of.";
       };
 
@@ -401,7 +401,7 @@ in
 
       litellm = lib.mkOption {
         type = lib.types.str;
-        default = "ghcr.io/berriai/litellm:main-latest@sha256:de8ec5c07c62938783b59ba4ae8b3ca144ab96afd855f5f556883920d0804449";
+        default = "ghcr.io/berriai/litellm:main-latest@sha256:abf2a5f7d023696afeeafd623d9524225f65deb977b531da9304cd130e6958be";
         description = "LiteLLM image.";
       };
     };
