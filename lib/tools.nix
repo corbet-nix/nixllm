@@ -22,11 +22,15 @@
       aur = true;
     };
     # Retired: `llama.cpp-sycl-bin` was deleted from the AUR (PRQ#86548).
-    # `extra` ships the SYCL backend natively: `llama-cpp` (engine) + `ggml-sycl`
-    # (backend, arrives as an intel-llm dependency). Declare the official engine;
-    # the backend stays via that dependency (reconciler installs, never removes).
+    # Arch `extra` ships the SYCL backend natively as two official packages:
+    # `llama-cpp` (engine) and `ggml-sycl` (SYCL backend). Declare both so a
+    # host selecting `llama-cpp-sycl` receives the SYCL backend explicitly
+    # rather than relying on another package to pull it in.
     llama-cpp-sycl = {
-      arch = "llama-cpp";
+      arch = [
+        "llama-cpp"
+        "ggml-sycl"
+      ];
     };
 
     # LM Studio: a desktop app for downloading and running local GGUF models, with

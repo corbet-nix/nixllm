@@ -67,7 +67,7 @@ contract through the `gpu.*` options.
 | `systemManagerModules.tools` | `./modules/system-manager.nix` |
 | `lib` | `{ }` |
 | `checks.<system>.*` | render and catalogue checks, for `x86_64-linux` and `aarch64-linux` |
-| `formatter.<system>` | `nixfmt-rfc-style` from nixpkgs, for both systems |
+| `formatter.<system>` | `nixfmt` from nixpkgs, for both systems |
 
 There are no `nixosModules`, `homeManagerModules` or `packages` outputs.
 
@@ -249,7 +249,7 @@ selects:
 | `intel-llm` | `intel-llm` | AUR |
 | `intel-llm-convert` | `intel-llm-convert` | AUR |
 | `litert-lm` | `litert-lm` | AUR |
-| `llama-cpp-sycl` | `llama-cpp` | official |
+| `llama-cpp-sycl` | `llama-cpp`, `ggml-sycl` | official |
 | `lmstudio` | `lmstudio-bin` | AUR |
 | `openvino-genai` | `openvino-genai-bin` | AUR |
 | `python-openai` | `python-openai` | official |
@@ -270,7 +270,7 @@ selects:
 | `sysfs-attr-mirror-warning-absent` | No mirror-drift warning is present on `applications.llm-serving.warnings` when nixgpu is absent. |
 | `sysfs-attr-mirror-warning-present` | No warning when nixgpu's option resolves correctly. |
 | `sysfs-attr-mirror-warning-renamed` | A warning is present when nixgpu contributes options but `nixgpu.sysfs.vramTotalAttr` does not resolve. |
-| `tool-catalogue` | Evaluates `modules/tools.nix` with all eleven catalogue names and asserts the exact split between `nixllm.archPackages` and `nixllm.aurPackages`. |
+| `tool-catalogue` | Evaluates `modules/tools.nix` with all eleven catalogue names and asserts the exact split between `nixllm.archPackages` and `nixllm.aurPackages`, including multi-package `llama-cpp-sycl`, empty selection, and deduplication. |
 
 The three mirror cases and the three warning cases are produced by
 `checks/sysfs-attr-mirror.nix` using stand-in modules rather than the nixgpu

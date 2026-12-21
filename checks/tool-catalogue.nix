@@ -29,10 +29,21 @@ let
       "whisper-cpp"
     ];
   };
+  single = eval { nixllm.tools = [ "llama-cpp-sycl" ]; };
+  empty = eval { };
+  duplicates = eval {
+    nixllm.tools = [
+      "llama-cpp-sycl"
+      "llama-cpp-sycl"
+      "lmstudio"
+      "lmstudio"
+    ];
+  };
   results = [
     (check "tools/official-packages-stay-out-of-aur" (
       all.nixllm.archPackages == [
         "llama-cpp"
+        "ggml-sycl"
         "python-openai"
         "python-openai-whisper"
         "python-transformers"
@@ -49,6 +60,23 @@ let
         "openvino-genai-bin"
       ]
     ) "got: ${builtins.toJSON all.nixllm.aurPackages}")
+    (check "tools/llama-cpp-sycl-emits-engine-and-backend" (
+      single.nixllm.archPackages == [
+        "llama-cpp"
+        "ggml-sycl"
+      ]
+      && single.nixllm.aurPackages == [ ]
+    ) "got: ${builtins.toJSON { inherit (single.nixllm) archPackages aurPackages; }}")
+    (check "tools/empty-selection-emits-empty-lists" (
+      empty.nixllm.archPackages == [ ] && empty.nixllm.aurPackages == [ ]
+    ) "got: ${builtins.toJSON { inherit (empty.nixllm) archPackages aurPackages; }}")
+    (check "tools/duplicate-selections-are-deduplicated" (
+      duplicates.nixllm.archPackages == [
+        "llama-cpp"
+        "ggml-sycl"
+      ]
+      && duplicates.nixllm.aurPackages == [ "lmstudio-bin" ]
+    ) "got: ${builtins.toJSON { inherit (duplicates.nixllm) archPackages aurPackages; }}")
   ];
   failed = lib.filter (result: !result.ok) results;
 in
