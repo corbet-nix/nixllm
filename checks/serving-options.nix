@@ -112,5 +112,8 @@ pkgs.runCommand "nixllm-serving-options" { } ''
   assert_contains "$customBroker" "--config /var/run/swap/models.yaml"
   assert_contains "$customBroker" "value: /var/run/swap/models.yaml"
 
+  # 6. Extractor image is pinned by immutable digest in the base render.
+  assert_contains "$baseBroker" "ghcr.io/mostlygeek/llama-swap:cpu@sha256:d7198db443239bdd8161ee9250376636ed40abc98b58ff83838c6b9fffed9d37"
+
   touch "$out"
 ''

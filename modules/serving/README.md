@@ -90,7 +90,7 @@ Images (`nixllm.serving.images.*`), all pinned, source-observed defaults:
 
 | Option | Default |
 |---|---|
-| `llamaSwapExtractor` | `ghcr.io/mostlygeek/llama-swap:cpu` |
+| `llamaSwapExtractor` | `ghcr.io/mostlygeek/llama-swap:cpu@sha256:d7198db443239bdd8161ee9250376636ed40abc98b58ff83838c6b9fffed9d37` |
 | `llamaCpp` | `ghcr.io/ggml-org/llama.cpp:server-rocm` |
 | `gen` | `busybox:stable` |
 | `litellm` | `ghcr.io/berriai/litellm:main-latest` |

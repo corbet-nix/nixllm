@@ -193,7 +193,7 @@ The tools module only declares package intent for a host reconciler:
 
 | Option | Type | Default |
 |---|---|---|
-| `nixllm.serving.images.llamaSwapExtractor` | str | `ghcr.io/mostlygeek/llama-swap:cpu` |
+| `nixllm.serving.images.llamaSwapExtractor` | str | `ghcr.io/mostlygeek/llama-swap:cpu@sha256:d7198db443239bdd8161ee9250376636ed40abc98b58ff83838c6b9fffed9d37` |
 | `nixllm.serving.images.llamaCpp` | str | `ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:c39b292d5928055fc3202ee1e8a12852e8c40a912e062d8575ae99969e1f85d6` |
 | `nixllm.serving.images.gen` | str | `busybox:stable@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662` |
 | `nixllm.serving.images.litellm` | str | `ghcr.io/berriai/litellm:main-latest@sha256:abf2a5f7d023696afeeafd623d9524225f65deb977b531da9304cd130e6958be` |

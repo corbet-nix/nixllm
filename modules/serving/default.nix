@@ -379,7 +379,7 @@ in
     images = {
       llamaSwapExtractor = lib.mkOption {
         type = lib.types.str;
-        default = "ghcr.io/mostlygeek/llama-swap:cpu";
+        default = "ghcr.io/mostlygeek/llama-swap:cpu@sha256:d7198db443239bdd8161ee9250376636ed40abc98b58ff83838c6b9fffed9d37";
         description = ''
           Image the broker's init container extracts the `llama-swap` binary from (a CPU-only build is
           fine — only the binary is used, never run against the GPU). Extracting into the ROCm image
