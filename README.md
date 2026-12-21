@@ -271,6 +271,8 @@ selects:
 | `sysfs-attr-mirror-warning-present` | No warning when nixgpu's option resolves correctly. |
 | `sysfs-attr-mirror-warning-renamed` | A warning is present when nixgpu contributes options but `nixgpu.sysfs.vramTotalAttr` does not resolve. |
 | `tool-catalogue` | Evaluates `modules/tools.nix` with all eleven catalogue names and asserts the exact split between `nixllm.archPackages` and `nixllm.aurPackages`, including multi-package `llama-cpp-sycl`, empty selection, and deduplication. |
+| `gen-llama-swap` | Runs `modules/serving/gen-llama-swap.sh` under `pkgs.busybox` against a synthetic store and fake sysfs VRAM reading; asserts POSIX syntax, mode routing, aliases, shard collapsing, `SKIP_DIRS`, per-model `.gguf.env`, dense and Mixture-of-Experts fit gates, small-model concurrency, sysfs fallback, and idempotent no-op preservation. |
+| `serving-options` | Renders `modules/serving/default.nix` with `examples/all/values.nix` plus focused overrides; asserts DNS-1123 `modelMounts` volume names, empty `hsaOverrideGfxVersion` omission, optional `litellm.databaseSecretName` and `litellm.clusterIP`, `appName` override, and `generator.outputConfigPath` propagation. |
 
 The three mirror cases and the three warning cases are produced by
 `checks/sysfs-attr-mirror.nix` using stand-in modules rather than the nixgpu
@@ -326,6 +328,8 @@ repository lists this one as an input.
 | `examples/all/values.nix` | Placeholder values used by the render checks. |
 | `checks/sysfs-attr-mirror.nix` | The VRAM-attribute mirror checks. |
 | `checks/tool-catalogue.nix` | The tool-catalogue split check. |
+| `checks/gen-llama-swap.nix` | The offline `gen-llama-swap.sh` generator check. |
+| `checks/serving-options.nix` | The serving option branch render checks. |
 | `.ci/ccid.toml` | CI check selectors and job definitions. |
 | `.ci/run-cached.sh` | CI entry point that runs the selected checks. |
 | `site/` | Static project page. |

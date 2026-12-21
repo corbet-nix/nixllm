@@ -76,6 +76,17 @@
             inherit pkgs;
             toolsModule = self.systemManagerModules.tools;
           };
+
+          genLlamaSwap = import ./checks/gen-llama-swap.nix {
+            inherit pkgs;
+            script = ./modules/serving/gen-llama-swap.sh;
+          };
+
+          servingOptions = import ./checks/serving-options.nix {
+            inherit pkgs nixidy;
+            servingModule = self.nixidyModules.serving;
+            valuesModule = ./examples/all/values.nix;
+          };
         in
         {
           serving-renders = env.environmentPackage;
@@ -86,6 +97,8 @@
           sysfs-attr-mirror-warning-present = sysfsMirror.warning-present;
           sysfs-attr-mirror-warning-renamed = sysfsMirror.warning-renamed;
           tool-catalogue = toolCatalogue;
+          gen-llama-swap = genLlamaSwap;
+          serving-options = servingOptions;
         }
       );
 
