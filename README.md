@@ -52,7 +52,7 @@ offload is decided at launch against free VRAM. Models smaller than
 models, and all reranking models, get one slot.
 
 The module implements behaviours B4, B10, B14 and B15 of the
-[nixgpu contract](https://github.com/corbet-nix/nixgpu-corbet-ch/blob/main/CONTRACT.md).
+[nixgpu contract](https://github.com/corbet-nix/nixgpu/blob/main/CONTRACT.md).
 GPU device infrastructure (device tokens, the priority-class ladder, VRAM
 pressure handling) is not provided here; the module only consumes that
 contract through the `gpu.*` options.
@@ -87,7 +87,7 @@ manifests. `modelStoreHostPath`, `gpu.nodeSelector` and
       url = "github:arnarg/nixidy";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixllm.url = "github:corbet-nix/nixllm-corbet-ch";
+    nixllm.url = "github:corbet-nix/nixllm";
   };
 
   outputs = { nixpkgs, nixidy, nixllm, ... }:
